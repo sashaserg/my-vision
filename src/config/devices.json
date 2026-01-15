@@ -1,0 +1,32 @@
+{
+  "devices": [
+    {
+      "id": "iphone-14",
+      "name": "iPhone 14",
+      "width": 1170,
+      "height": 2532,
+      "category": "mobile"
+    },
+    {
+      "id": "ipad-pro-11",
+      "name": "iPad Pro 11\"",
+      "width": 1668,
+      "height": 2388,
+      "category": "tablet"
+    },
+    {
+      "id": "macbook-air-13",
+      "name": "MacBook Air 13\"",
+      "width": 2560,
+      "height": 1664,
+      "category": "desktop"
+    },
+    {
+      "id": "desktop-1080p",
+      "name": "Desktop 1080p",
+      "width": 1920,
+      "height": 1080,
+      "category": "desktop"
+    }
+  ]
+}
