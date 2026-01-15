@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Canvas, DeviceSelector, ImageUpload, Layer } from '@/features/canvas';
+import { Canvas, DeviceSelector, DropZone, ImageUpload, Layer } from '@/features/canvas';
 import { useDocumentStore, useViewStore } from '@/store';
 import { exportAsPng } from '@/lib/exportPipeline';
 import { Download, ZoomIn, ZoomOut } from 'lucide-react';
@@ -88,19 +88,21 @@ function App() {
         </div>
       </header>
 
-      {/* Canvas area */}
-      <Canvas ref={canvasRef}>
-        {sortedLayers.map((layer) => (
-          <Layer key={layer.id} layer={layer} />
-        ))}
-        
-        {/* Empty state */}
-        {layers.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
-            <p>Click "Add Image" to get started</p>
-          </div>
-        )}
-      </Canvas>
+      {/* Canvas area with drop zone */}
+      <DropZone>
+        <Canvas ref={canvasRef}>
+          {sortedLayers.map((layer) => (
+            <Layer key={layer.id} layer={layer} />
+          ))}
+          
+          {/* Empty state */}
+          {layers.length === 0 && (
+            <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
+              <p>Drop images here or click "Add Image" to get started</p>
+            </div>
+          )}
+        </Canvas>
+      </DropZone>
 
       {/* Status bar */}
       <footer className="border-t px-4 py-1 text-xs text-muted-foreground flex items-center justify-between">
