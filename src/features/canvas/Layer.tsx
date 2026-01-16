@@ -98,7 +98,7 @@ export function Layer({ layer }: LayerProps) {
       />
       {/* Selection border */}
       {isSelected && (
-        <div className="absolute inset-0 border-2 border-blue-500 pointer-events-none" data-attribute="exclude-from-export" />
+        <div className="absolute inset-0 border-4 border-blue-500 pointer-events-none" data-attribute="exclude-from-export" />
       )}
     </div>
   );
