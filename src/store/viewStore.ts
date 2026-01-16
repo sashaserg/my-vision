@@ -10,21 +10,18 @@ const ZOOM_DEFAULT = 1;
 export interface ViewState {
   selectedLayerId: string | null;
   hoveredLayerId: string | null;
-  isDragging: boolean;
   zoomLevel: number;
 }
 
 export interface ViewActions {
   selectLayer: (id: string | null) => void;
   hoverLayer: (id: string | null) => void;
-  setDragging: (isDragging: boolean) => void;
   setZoomLevel: (zoom: number) => void;
 }
 
 const initialState: ViewState = {
   selectedLayerId: null,
   hoveredLayerId: null,
-  isDragging: false,
   zoomLevel: ZOOM_DEFAULT,
 };
 
@@ -38,9 +35,6 @@ export const useViewStore = create<ViewState & ViewActions>()(
 
       hoverLayer: (id) =>
         set({ hoveredLayerId: id }, undefined, 'hoverLayer'),
-
-      setDragging: (isDragging) =>
-        set({ isDragging }, undefined, 'setDragging'),
 
       setZoomLevel: (zoomLevel) =>
         set({ zoomLevel: Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoomLevel)) }, undefined, 'setZoomLevel'),
