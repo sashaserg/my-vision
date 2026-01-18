@@ -1,5 +1,6 @@
-import { useRef, useCallback, useState, useEffect } from 'react';
+import { useRef, useCallback, useState } from 'react';
 import Moveable from 'react-moveable';
+import { useHotkeys } from 'react-hotkeys-hook';
 import type { OnDrag, OnDragEnd, OnResize, OnResizeEnd, OnRotate, OnRotateEnd } from 'react-moveable';
 import { useDocumentStore, useViewStore, type Layer as LayerType } from '@/store';
 
@@ -29,6 +30,7 @@ function useDrag(
     ({ lastEvent }: OnDragEnd & { lastEvent: OnDrag | null }) => {
       if (!lastEvent) return;
       
+      // History is automatically saved by the store middleware
       const [dx, dy] = lastEvent.beforeTranslate;
       updateLayer(layer.id, {
         x: layer.x + dx,
@@ -93,9 +95,9 @@ function useRotate(
   const { updateLayer } = useDocumentStore();
 
   const onRotate = useCallback(
-    ({ beforeRotate }: OnRotate) => {
+    ({ beforeRotation }: OnRotate) => {
       if (!targetRef.current) return;
-      targetRef.current.style.transform = `rotate(${beforeRotate}deg)`;
+      targetRef.current.style.transform = `rotate(${beforeRotation}deg)`;
     },
     [targetRef]
   );
@@ -103,7 +105,7 @@ function useRotate(
   const onRotateEnd = useCallback(
     ({ lastEvent }: OnRotateEnd & { lastEvent: OnRotate | null }) => {
       if (!lastEvent) return;
-      updateLayer(layer.id, { rotation: lastEvent.beforeRotate });
+      updateLayer(layer.id, { rotation: lastEvent.beforeRotation });
     },
     [layer.id, updateLayer]
   );
@@ -118,28 +120,11 @@ function useRotate(
 function useShiftKey() {
   const [isShiftPressed, setIsShiftPressed] = useState(false);
 
-  const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (e.key === 'Shift') {
-      setIsShiftPressed(true);
-    }
-  }, []);
-
-  const handleKeyUp = useCallback((e: KeyboardEvent) => {
-    if (e.key === 'Shift') {
-      setIsShiftPressed(false);
-    }
-  }, []);
-
-  // Attach global key listeners
-  useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
-    };
-  }, [handleKeyDown, handleKeyUp]);
+  // Track shift key down
+  useHotkeys('shift', () => setIsShiftPressed(true), { keydown: true, keyup: false }, []);
+  
+  // Track shift key up
+  useHotkeys('shift', () => setIsShiftPressed(false), { keydown: false, keyup: true }, []);
 
   return isShiftPressed;
 }
@@ -205,6 +190,7 @@ export function Layer({ layer }: LayerProps) {
       {/* Moveable controls - only shown when selected */}
       {isSelected && (
         <Moveable
+          key={`${layer.x}-${layer.y}-${layer.width}-${layer.height}-${layer.rotation}`}
           target={targetRef}
           draggable={true}
           resizable={true}

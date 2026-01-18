@@ -36,6 +36,7 @@ export function useAddImageLayer() {
       const x = (canvasSize.width - width) / 2;
       const y = (canvasSize.height - height) / 2;
 
+      // History is automatically saved by the store middleware
       addLayer({
         blobUrl: processed.blobUrl,
         x,

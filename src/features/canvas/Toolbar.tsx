@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
 import { Button } from '@/components/ui/button';
 import { DeviceSelector, ImageUpload } from '@/features/canvas';
 import { useDocumentStore, useViewStore } from '@/store';
 import { exportAsPng } from '@/lib/exportPipeline';
-import { Download, ZoomIn, ZoomOut } from 'lucide-react';
+import { Download, ZoomIn, ZoomOut, Undo2, Redo2 } from 'lucide-react';
 
 // Zoom settings
 const ZOOM_MIN = 0.5;
@@ -17,8 +18,19 @@ interface ToolbarProps {
 
 export function Toolbar({ canvasRef }: ToolbarProps) {
   const [isExporting, setIsExporting] = useState(false);
-  const { layers, canvasSize } = useDocumentStore();
+  const { layers, canvasSize, undo, redo, canUndo, canRedo } = useDocumentStore();
   const { zoomLevel, setZoomLevel } = useViewStore();
+
+  // Keyboard shortcuts for undo/redo
+  useHotkeys('mod+z', (e) => {
+    e.preventDefault();
+    if (canUndo()) undo();
+  }, { enableOnFormTags: false });
+
+  useHotkeys('mod+shift+z, ctrl+y', (e) => {
+    e.preventDefault();
+    if (canRedo()) redo();
+  }, { enableOnFormTags: false });
 
   const handleExport = async () => {
     if (!canvasRef.current) return;
@@ -49,6 +61,28 @@ export function Toolbar({ canvasRef }: ToolbarProps) {
       </div>
 
       <div className="flex items-center gap-2">
+        {/* Undo/Redo controls */}
+        <div className="flex items-center gap-1 border rounded-md">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={undo}
+            disabled={!canUndo()}
+            title="Undo (⌘Z)"
+          >
+            <Undo2 className="w-4 h-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={redo}
+            disabled={!canRedo()}
+            title="Redo (⌘⇧Z)"
+          >
+            <Redo2 className="w-4 h-4" />
+          </Button>
+        </div>
+
         <ImageUpload />
 
         {/* Zoom controls */}
