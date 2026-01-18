@@ -1,7 +1,9 @@
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useState, useEffect } from 'react';
 import Moveable from 'react-moveable';
 import type { OnDrag, OnDragEnd, OnResize, OnResizeEnd, OnRotate, OnRotateEnd } from 'react-moveable';
 import { useDocumentStore, useViewStore, type Layer as LayerType } from '@/store';
+
+const ROTATION_SNAP_DEGREES = 15;
 
 // ============================================================================
 // Drag Hook
@@ -110,6 +112,39 @@ function useRotate(
 }
 
 // ============================================================================
+// Shift Key Detection Hook
+// ============================================================================
+
+function useShiftKey() {
+  const [isShiftPressed, setIsShiftPressed] = useState(false);
+
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.key === 'Shift') {
+      setIsShiftPressed(true);
+    }
+  }, []);
+
+  const handleKeyUp = useCallback((e: KeyboardEvent) => {
+    if (e.key === 'Shift') {
+      setIsShiftPressed(false);
+    }
+  }, []);
+
+  // Attach global key listeners
+  useEffect(() => {
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, [handleKeyDown, handleKeyUp]);
+
+  return isShiftPressed;
+}
+
+// ============================================================================
 // Layer Component
 // ============================================================================
 
@@ -122,6 +157,7 @@ export function Layer({ layer }: LayerProps) {
   
   const isSelected = selectedLayerId === layer.id;
   const targetRef = useRef<HTMLDivElement>(null);
+  const isShiftPressed = useShiftKey();
 
   // Transform hooks
   const { onDrag, onDragEnd } = useDrag(layer, targetRef);
@@ -173,10 +209,10 @@ export function Layer({ layer }: LayerProps) {
           draggable={true}
           resizable={true}
           rotatable={true}
-          keepRatio={false}
+          keepRatio={isShiftPressed}
           throttleDrag={0}
           throttleResize={0}
-          throttleRotate={0}
+          throttleRotate={isShiftPressed ? ROTATION_SNAP_DEGREES : 0}
           zoom={1 / zoomLevel}
           origin={false}
           padding={{ left: 0, top: 0, right: 0, bottom: 0 }}
